@@ -1,133 +1,9 @@
 from datetime import timedelta
-
-from django.utils import timezone
 from rest_framework import status
-from rest_framework.test import APITestCase
-
-from .models import Patient
+from .base import PatientTestBase
 
 
-class PatientApiTests(APITestCase):
-    def setUp(self):
-        self.today = timezone.localdate()
-        self.list_url = '/api/patients/'
-        self.patient = Patient.objects.create(
-            name='Asha Rao',
-            age=34,
-            gender='Female',
-            ward='General',
-            department='General Medicine',
-            doctor='Dr. Ravi',
-            admission_date=self.today,
-            status='Admitted',
-        )
-        self.detail_url = f'/api/patients/{self.patient.id}/'
-
-    def payload(self, **overrides):
-        data = {
-            'name': 'Rahul Sharma',
-            'age': 42,
-            'gender': 'Male',
-            'ward': 'ICU',
-            'department': 'Cardiology',
-            'doctor': 'Dr. Priya',
-            'admission_date': self.today.isoformat(),
-            'status': 'Admitted',
-        }
-        data.update(overrides)
-        return data
-
-    def assert_field_error(self, response, field, expected_message):
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn(field, response.data)
-        messages = ' '.join(str(item) for item in response.data[field])
-        self.assertIn(expected_message, messages)
-
-    # CRUD and persistence through the API
-
-    def test_list_patients(self):
-        response = self.client.get(self.list_url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]['name'], 'Asha Rao')
-
-    def test_create_patient(self):
-        response = self.client.post(self.list_url, self.payload(), format='json')
-
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data['name'], 'Rahul Sharma')
-        self.assertEqual(response.data['age'], 42)
-        self.assertEqual(response.data['status'], 'Admitted')
-        self.assertTrue(Patient.objects.filter(name='Rahul Sharma').exists())
-
-    def test_create_patient_trims_name_and_defaults_status_to_admitted(self):
-        data = self.payload(name='  Rahul Sharma  ')
-        data.pop('status')
-
-        response = self.client.post(self.list_url, data, format='json')
-
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data['name'], 'Rahul Sharma')
-        self.assertEqual(response.data['status'], 'Admitted')
-
-    def test_create_patient_with_discharged_status(self):
-        response = self.client.post(
-            self.list_url,
-            self.payload(status='Discharged'),
-            format='json',
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data['status'], 'Discharged')
-
-    def test_get_single_patient(self):
-        response = self.client.get(self.detail_url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['id'], self.patient.id)
-        self.assertEqual(response.data['doctor'], 'Dr. Ravi')
-
-    def test_update_patient(self):
-        response = self.client.put(
-            self.detail_url,
-            self.payload(
-                name='Rahul Verma',
-                age=43,
-                ward='Private',
-                department='Neurology',
-                doctor='Dr. Kumar',
-            ),
-            format='json',
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.patient.refresh_from_db()
-        self.assertEqual(self.patient.name, 'Rahul Verma')
-        self.assertEqual(self.patient.age, 43)
-        self.assertEqual(self.patient.ward, 'Private')
-        self.assertEqual(self.patient.department, 'Neurology')
-        self.assertEqual(self.patient.doctor, 'Dr. Kumar')
-
-    def test_mark_patient_discharged_with_patch(self):
-        response = self.client.patch(
-            self.detail_url,
-            {'status': 'Discharged'},
-            format='json',
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.patient.refresh_from_db()
-        self.assertEqual(self.patient.status, 'Discharged')
-
-    def test_delete_patient(self):
-        response = self.client.delete(self.detail_url)
-
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(Patient.objects.filter(id=self.patient.id).exists())
-
-    # Required fields
-
+class PatientValidationTests(PatientTestBase):
     def test_required_fields_are_enforced(self):
         required_fields = {
             'name': 'Name is required.',
@@ -147,8 +23,6 @@ class PatientApiTests(APITestCase):
                 response = self.client.post(self.list_url, data, format='json')
 
                 self.assert_field_error(response, field, message)
-
-    # Name validation
 
     def test_blank_name_is_rejected(self):
         for name in ('', '   '):
@@ -188,8 +62,6 @@ class PatientApiTests(APITestCase):
             'name',
             'Name must be at most 100 characters long.',
         )
-
-    # Age validation
 
     def test_age_bounds_are_inclusive(self):
         for age in (0, 120):
@@ -232,8 +104,6 @@ class PatientApiTests(APITestCase):
                     'age',
                     'Age must be a whole number between 0 and 120.',
                 )
-
-    # Select field validation
 
     def test_invalid_select_values_are_rejected(self):
         cases = {
@@ -283,8 +153,6 @@ class PatientApiTests(APITestCase):
             'status',
             'Select a valid status: Admitted or Discharged.',
         )
-
-    # Admission date validation
 
     def test_admission_date_today_and_past_are_allowed(self):
         for admission_date in (self.today, self.today - timedelta(days=30)):
@@ -355,3 +223,4 @@ class PatientApiTests(APITestCase):
         )
         self.patient.refresh_from_db()
         self.assertEqual(self.patient.admission_date, self.today)
+
