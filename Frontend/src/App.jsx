@@ -1,6 +1,9 @@
-
+﻿
 import { useEffect, useState } from "react";
 import API from "./api";
+import PatientForm from "./components/PatientForm";
+import PatientFilters from "./components/PatientFilters";
+import PatientTable from "./components/PatientTable";
 import "./App.css";
 
 const GENDERS = ["Male", "Female", "Other"];
@@ -285,252 +288,37 @@ function App() {
       )}
 
       {showForm && (
-        <form className="patient-form" onSubmit={handleSubmit} autoComplete="off">
-          <h2>{editingId ? "Edit Patient" : "Add Patient"}</h2>
-
-          {error && (
-            <div className="error-message form-error" role="alert">
-              {error}
-            </div>
-          )}
-
-          <label>
-            Name
-            <input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              pattern="[A-Za-z ]+"
-              maxLength={100}
-              required
-            />
-          </label>
-
-          <label>
-            Age
-            <input
-              name="age"
-              type="number"
-              min="0"
-              max="120"
-              step="1"
-              value={form.age}
-              onChange={handleChange}
-              required
-            />
-          </label>
-
-          <label>
-            Gender
-            <select name="gender" value={form.gender} onChange={handleChange} required>
-              <option value="">Select Gender</option>
-              {GENDERS.map((gender) => (
-                <option key={gender} value={gender}>
-                  {gender}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Ward
-            <select name="ward" value={form.ward} onChange={handleChange} required>
-              <option value="">Select Ward</option>
-              {WARDS.map((ward) => (
-                <option key={ward} value={ward}>
-                  {ward}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Department
-            <select
-              name="department"
-              value={form.department}
-              onChange={handleChange}
-              required
-            >
-              <option value="">Select Department</option>
-              {DEPARTMENTS.map((department) => (
-                <option key={department} value={department}>
-                  {department}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Doctor
-            <select name="doctor" value={form.doctor} onChange={handleChange} required>
-              <option value="">Select Doctor</option>
-              {DOCTORS.map((doctor) => (
-                <option key={doctor} value={doctor}>
-                  {doctor}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Admission Date
-            <input
-              name="admission_date"
-              type="date"
-              max={todayString}
-              value={form.admission_date}
-              onChange={handleChange}
-              required
-            />
-          </label>
-
-          <div className="form-actions">
-            <button type="submit" className="primary-button" disabled={saving}>
-              {saving
-                ? "Saving..."
-                : editingId
-                  ? "Update Patient"
-                  : "Save Patient"}
-            </button>
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={closeForm}
-              disabled={saving}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
+        <PatientForm
+          form={form}
+          editingId={editingId}
+          error={error}
+          saving={saving}
+          todayString={todayString}
+          handleChange={handleChange}
+          handleSubmit={handleSubmit}
+          closeForm={closeForm}
+        />
       )}
 
-      <section className="filters" aria-label="Search and filter patients">
-        <input
-          type="search"
-          aria-label="Search patients by name"
-          placeholder="Search patient by name..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      <PatientFilters
+        search={search}
+        setSearch={setSearch}
+        wardFilter={wardFilter}
+        setWardFilter={setWardFilter}
+        departmentFilter={departmentFilter}
+        setDepartmentFilter={setDepartmentFilter}
+        doctorFilter={doctorFilter}
+        setDoctorFilter={setDoctorFilter}
+      />
 
-        <select
-          aria-label="Filter by ward"
-          value={wardFilter}
-          onChange={(e) => setWardFilter(e.target.value)}
-        >
-          <option value="">All Wards</option>
-          {WARDS.map((ward) => (
-            <option key={ward} value={ward}>
-              {ward}
-            </option>
-          ))}
-        </select>
-
-        <select
-          aria-label="Filter by department"
-          value={departmentFilter}
-          onChange={(e) => setDepartmentFilter(e.target.value)}
-        >
-          <option value="">All Departments</option>
-          {DEPARTMENTS.map((department) => (
-            <option key={department} value={department}>
-              {department}
-            </option>
-          ))}
-        </select>
-
-        <select
-          aria-label="Filter by doctor"
-          value={doctorFilter}
-          onChange={(e) => setDoctorFilter(e.target.value)}
-        >
-          <option value="">All Doctors</option>
-          {DOCTORS.map((doctor) => (
-            <option key={doctor} value={doctor}>
-              {doctor}
-            </option>
-          ))}
-        </select>
-      </section>
-
-      <section className="patient-list">
-        <h2>Patients {!loading && `(${filteredPatients.length})`}</h2>
-
-        {loading ? (
-          <p className="empty-state">Loading patients...</p>
-        ) : filteredPatients.length === 0 ? (
-          <p className="empty-state">{emptyMessage}</p>
-        ) : (
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Age</th>
-                  <th>Gender</th>
-                  <th>Ward</th>
-                  <th>Department</th>
-                  <th>Doctor</th>
-                  <th>Admission Date</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {filteredPatients.map((patient) => (
-                  <tr key={patient.id}>
-                    <td data-label="Name">{patient.name}</td>
-                    <td data-label="Age">{patient.age}</td>
-                    <td data-label="Gender">{patient.gender}</td>
-                    <td data-label="Ward">{patient.ward}</td>
-                    <td data-label="Department">{patient.department}</td>
-                    <td data-label="Doctor">{patient.doctor}</td>
-                    <td data-label="Admission Date">{patient.admission_date}</td>
-                    <td data-label="Status">
-                      <span
-                        className={`status-badge ${patient.status.toLowerCase()}`}
-                      >
-                        {patient.status}
-                      </span>
-                    </td>
-                    <td data-label="Actions">
-                      <div className="action-buttons">
-                        <button
-                          type="button"
-                          className="secondary-button"
-                          onClick={() => openEditForm(patient)}
-                        >
-                          Edit
-                        </button>
-
-                        {patient.status === "Admitted" && (
-                          <button
-                            type="button"
-                            className="secondary-button"
-                            onClick={() => handleDischarge(patient)}
-                          >
-                            Discharge
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          className="delete-button"
-                          onClick={() => handleDelete(patient)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      <PatientTable
+        loading={loading}
+        filteredPatients={filteredPatients}
+        emptyMessage={emptyMessage}
+        onEdit={openEditForm}
+        onDischarge={handleDischarge}
+        onDelete={handleDelete}
+      />
     </main>
   );
 }
