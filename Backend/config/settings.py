@@ -52,6 +52,13 @@ DEBUG = env_bool('DJANGO_DEBUG', False)
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost')
 
+# Railway health checks use healthcheck.railway.app and expose the service's
+# public domain through RAILWAY_PUBLIC_DOMAIN once a domain is generated.
+RAILWAY_PUBLIC_DOMAIN = os.environ.get('RAILWAY_PUBLIC_DOMAIN', '').strip()
+for railway_host in ('healthcheck.railway.app', RAILWAY_PUBLIC_DOMAIN):
+    if railway_host and railway_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(railway_host)
+
 
 # Application definition
 
@@ -106,11 +113,17 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get('DB_NAME', 'patient_admission_db'),
-        'USER': os.environ.get('DB_USER', 'root'),
-        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-        'HOST': os.environ.get('DB_HOST', 'localhost'),
-        'PORT': os.environ.get('DB_PORT', '3306'),
+        'NAME': (
+            os.environ.get('DB_NAME')
+            or os.environ.get('MYSQLDATABASE', 'patient_admission_db')
+        ),
+        'USER': os.environ.get('DB_USER') or os.environ.get('MYSQLUSER', 'root'),
+        'PASSWORD': (
+            os.environ.get('DB_PASSWORD')
+            or os.environ.get('MYSQLPASSWORD', '')
+        ),
+        'HOST': os.environ.get('DB_HOST') or os.environ.get('MYSQLHOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT') or os.environ.get('MYSQLPORT', '3306'),
         'OPTIONS': {
             'charset': 'utf8mb4',
         },
@@ -174,11 +187,12 @@ STORAGES = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+if DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
 
 
 CORS_ALLOWED_ORIGINS = env_list(
@@ -187,5 +201,21 @@ CORS_ALLOWED_ORIGINS = env_list(
 )
 CORS_ALLOW_ALL_ORIGINS = env_bool('CORS_ALLOW_ALL_ORIGINS', False)
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
+if RAILWAY_PUBLIC_DOMAIN:
+    RAILWAY_ORIGIN = f'https://{RAILWAY_PUBLIC_DOMAIN}'
+    if RAILWAY_ORIGIN not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(RAILWAY_ORIGIN)
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Railway terminates TLS at its edge and health checks arrive over plain HTTP,
+# so redirects are opt-in via DJANGO_SECURE_SSL_REDIRECT.
+SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
+SESSION_COOKIE_SECURE = env_bool('DJANGO_SECURE_COOKIES', not DEBUG)
+CSRF_COOKIE_SECURE = env_bool('DJANGO_SECURE_COOKIES', not DEBUG)
+SECURE_HSTS_SECONDS = int(
+    os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '0' if DEBUG else '3600')
+)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool(
+    'DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', not DEBUG
+)
+SECURE_HSTS_PRELOAD = env_bool('DJANGO_SECURE_HSTS_PRELOAD', not DEBUG)
