@@ -52,12 +52,14 @@ DEBUG = env_bool('DJANGO_DEBUG', False)
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost')
 
-# Railway health checks use healthcheck.railway.app and expose the service's
-# public domain through RAILWAY_PUBLIC_DOMAIN once a domain is generated.
-RAILWAY_PUBLIC_DOMAIN = os.environ.get('RAILWAY_PUBLIC_DOMAIN', '').strip()
-for railway_host in ('healthcheck.railway.app', RAILWAY_PUBLIC_DOMAIN):
-    if railway_host and railway_host not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(railway_host)
+# Render provides the public hostname through RENDER_EXTERNAL_HOSTNAME.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get(
+    'RENDER_EXTERNAL_HOSTNAME', ''
+).strip()
+
+if RENDER_EXTERNAL_HOSTNAME:
+    if RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 
 # Application definition
@@ -201,14 +203,14 @@ CORS_ALLOWED_ORIGINS = env_list(
 )
 CORS_ALLOW_ALL_ORIGINS = env_bool('CORS_ALLOW_ALL_ORIGINS', False)
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
-if RAILWAY_PUBLIC_DOMAIN:
-    RAILWAY_ORIGIN = f'https://{RAILWAY_PUBLIC_DOMAIN}'
-    if RAILWAY_ORIGIN not in CSRF_TRUSTED_ORIGINS:
-        CSRF_TRUSTED_ORIGINS.append(RAILWAY_ORIGIN)
+
+if RENDER_EXTERNAL_HOSTNAME:
+    RENDER_ORIGIN = f'https://{RENDER_EXTERNAL_HOSTNAME}'
+    if RENDER_ORIGIN not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(RENDER_ORIGIN)
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-# Railway terminates TLS at its edge and health checks arrive over plain HTTP,
-# so redirects are opt-in via DJANGO_SECURE_SSL_REDIRECT.
+# HTTPS is terminated by the hosting proxy; redirects are configurable.
 SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', False)
 SESSION_COOKIE_SECURE = env_bool('DJANGO_SECURE_COOKIES', not DEBUG)
 CSRF_COOKIE_SECURE = env_bool('DJANGO_SECURE_COOKIES', not DEBUG)
