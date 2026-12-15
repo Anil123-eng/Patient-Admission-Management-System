@@ -1,0 +1,9 @@
+/* Search and filters */
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.3fr 1fr;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
