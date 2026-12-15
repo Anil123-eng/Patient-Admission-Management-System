@@ -1,12 +1,13 @@
-# Patient Admission Management App
+﻿# Patient Admission Management App
 
 A full-stack web app for hospital staff to manage admitted patients: add and edit patient records, search and filter the list, mark patients as discharged, and delete records with confirmation. Data is stored in MySQL so it survives backend restarts.
 
 ## Live Demo
 
-- **Frontend:** _Deployment in progress_
-- **Backend API:** _Deployment in progress_ (`/api/patients/`)
-
+- **Frontend:** https://patient-admission-management-system-khaki.vercel.app/
+- **Backend API:** https://patient-admission-backend-257e.onrender.com/
+- **API Root:** https://patient-admission-backend-257e.onrender.com/api/
+- **Patients API:** https://patient-admission-backend-257e.onrender.com/api/patients/
 ## Tech Stack
 
 | Layer | Technology |
@@ -47,7 +48,7 @@ The backend enforces these rules in `Backend/patients/serializers.py` and return
 
 ## Screenshots
 
-### Patient list – desktop
+### Patient list â€“ desktop
 
 ![Patient list on desktop](screenshots/patients-desktop.png)
 
@@ -55,11 +56,11 @@ The backend enforces these rules in `Backend/patients/serializers.py` and return
 
 ![Add patient form](screenshots/add-patient-form.png)
 
-### Patient list – tablet (stacked cards)
+### Patient list â€“ tablet (stacked cards)
 
 ![Patient list on tablet](screenshots/patients-tablet.png)
 
-### Patient list – mobile
+### Patient list â€“ mobile
 
 ![Patient list on mobile](screenshots/patients-mobile.png)
 
@@ -67,26 +68,26 @@ The backend enforces these rules in `Backend/patients/serializers.py` and return
 
 ```text
 PatientAdmissionApp/
-├── Backend/
-│   ├── config/                 # Django project settings and root URLs
-│   ├── patients/               # Patient model, serializer, viewset, URLs, tests
-│   ├── .env.example            # Environment variable template (no secrets)
-│   ├── manage.py
-│   └── requirements.txt
-├── Frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── App.jsx             # UI, CRUD actions, search, filters, validation
-│   │   ├── App.css             # Responsive styles
-│   │   ├── api.js              # Axios instance
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── index.html
-│   └── package.json
-├── screenshots/
-├── .gitignore
-└── README.md
+â”œâ”€â”€ Backend/
+â”‚   â”œâ”€â”€ config/                 # Django project settings and root URLs
+â”‚   â”œâ”€â”€ patients/               # Patient model, serializer, viewset, URLs, tests
+â”‚   â”œâ”€â”€ .env.example            # Environment variable template (no secrets)
+â”‚   â”œâ”€â”€ manage.py
+â”‚   â””â”€â”€ requirements.txt
+â”œâ”€â”€ Frontend/
+â”‚   â”œâ”€â”€ public/
+â”‚   â”œâ”€â”€ src/
+â”‚   â”‚   â”œâ”€â”€ App.jsx             # UI, CRUD actions, search, filters, validation
+â”‚   â”‚   â”œâ”€â”€ App.css             # Responsive styles
+â”‚   â”‚   â”œâ”€â”€ api.js              # Axios instance
+â”‚   â”‚   â”œâ”€â”€ index.css
+â”‚   â”‚   â””â”€â”€ main.jsx
+â”‚   â”œâ”€â”€ .env.example
+â”‚   â”œâ”€â”€ index.html
+â”‚   â””â”€â”€ package.json
+â”œâ”€â”€ screenshots/
+â”œâ”€â”€ .gitignore
+â””â”€â”€ README.md
 ```
 
 ## Run Locally
@@ -243,3 +244,4 @@ Local verification performed:
 - **Frontend:** build with `npm run build` from `Frontend/`, set `VITE_API_URL` to the deployed backend's `/api/` URL, and publish the `dist/` directory as a static site. Vite inlines `VITE_*` variables at build time, so set `VITE_API_URL` before building.
 - Set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, the deployed host in `DJANGO_ALLOWED_HOSTS`, and the deployed frontend origin in `CORS_ALLOWED_ORIGINS`.
 - Use a hosted MySQL database and set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (and SSL variables if required by the provider). Run `python manage.py migrate` against that database before using the app.
+
