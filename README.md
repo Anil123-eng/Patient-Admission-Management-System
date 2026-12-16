@@ -12,12 +12,14 @@ A full-stack web app for hospital staff to manage admitted patients: add and edi
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 19 (JavaScript), Vite, Axios, plain CSS |
+| Frontend | React 19 (JavaScript), Vite, native fetch API, plain CSS |
 | Backend | Python, Django 6.1, Django REST Framework |
 | Database | MySQL (`mysqlclient`) |
 | Backend server | Gunicorn + WhiteNoise (deployment), Django development server (local) |
 
-No login/signup is required. Secrets are read from environment variables and local `.env` files are ignored by Git.
+Secrets are read from environment variables and local `.env` files are ignored by Git.
+
+**Security and demo notice:** This is a portfolio demonstration, not a production hospital system. It does not implement authentication or role-based access control, so the API is publicly accessible and records can be read or modified by anyone who can reach it. Use fictional sample data only. Never enter real patient information or other sensitive personal data.
 
 ## Features
 
@@ -44,7 +46,7 @@ No login/signup is required. Secrets are read from environment variables and loc
 | Admission Date | Date | Required; valid `YYYY-MM-DD`; today or earlier (no future dates) |
 | Status | Select | `Admitted` (default) or `Discharged`; changed using the Discharge action |
 
-The backend enforces these rules in `Backend/patients/serializers.py` and returns HTTP `400` with field-specific messages. The frontend enforces the same rules in `Frontend/src/App.jsx` before sending a request.
+The backend enforces these rules in `Backend/patients/serializers.py` and returns HTTP `400` with field-specific messages. The frontend applies corresponding validation in `Frontend/src/utils/patientValidation.js`.
 
 ## Screenshots
 
@@ -68,27 +70,32 @@ The backend enforces these rules in `Backend/patients/serializers.py` and return
 
 ```text
 PatientAdmissionApp/
-â”œâ”€â”€ Backend/
-â”‚   â”œâ”€â”€ config/                 # Django project settings and root URLs
-â”‚   â”œâ”€â”€ patients/               # Patient model, serializer, viewset, URLs, tests
-â”‚   â”œâ”€â”€ .env.example            # Environment variable template (no secrets)
-â”‚   â”œâ”€â”€ manage.py
-â”‚   â””â”€â”€ requirements.txt
-â”œâ”€â”€ Frontend/
-â”‚   â”œâ”€â”€ public/
-â”‚   â”œâ”€â”€ src/
-â”‚   â”‚   â”œâ”€â”€ App.jsx             # UI, CRUD actions, search, filters, validation
-â”‚   â”‚   â”œâ”€â”€ App.css             # Responsive styles
-â”‚   â”‚   â”œâ”€â”€ api.js              # Axios instance
-â”‚   â”‚   â”œâ”€â”€ index.css
-â”‚   â”‚   â””â”€â”€ main.jsx
-â”‚   â”œâ”€â”€ .env.example
-â”‚   â”œâ”€â”€ index.html
-â”‚   â””â”€â”€ package.json
-â”œâ”€â”€ screenshots/
-â”œâ”€â”€ .gitignore
-â””â”€â”€ README.md
-```
+├── Backend/
+│   ├── config/                  # Django settings and root URLs
+│   ├── patients/
+│   │   ├── migrations/
+│   │   └── tests/               # API and validation tests
+│   ├── .env.example
+│   ├── manage.py
+│   └── requirements.txt
+├── Frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/          # Patient form, filters and table
+│   │   ├── hooks/               # Patient data and CRUD operations
+│   │   ├── styles/              # Global, component and responsive CSS
+│   │   ├── utils/               # Constants, helpers and validation
+│   │   ├── api.js               # Native fetch API helper
+│   │   ├── App.jsx              # Main application and filtering
+│   │   ├── App.css
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── index.html
+│   └── package.json
+├── screenshots/
+├── .gitignore
+└── README.md
 
 ## Run Locally
 
@@ -222,18 +229,17 @@ cd Backend
 .\venv\Scripts\python.exe manage.py test patients
 ```
 
-Frontend checks:
+Frontend production build check:
 
 ```powershell
 cd Frontend
-npm run lint
 npm run build
 ```
 
 Local verification performed:
 
 - 23 backend API tests passing
-- ESLint passing with no errors
+
 - Vite production build passing
 - Browser end-to-end checks at 1440, 1024, 768, 390 and 320 px: add, validation messages, search, all filters, edit, discharge, delete cancel/confirm, no horizontal overflow, no console errors
 - Patient records confirmed to remain in MySQL after stopping and restarting the Django server
@@ -244,4 +250,3 @@ Local verification performed:
 - **Frontend:** build with `npm run build` from `Frontend/`, set `VITE_API_URL` to the deployed backend's `/api/` URL, and publish the `dist/` directory as a static site. Vite inlines `VITE_*` variables at build time, so set `VITE_API_URL` before building.
 - Set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, the deployed host in `DJANGO_ALLOWED_HOSTS`, and the deployed frontend origin in `CORS_ALLOWED_ORIGINS`.
 - Use a hosted MySQL database and set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (and SSL variables if required by the provider). Run `python manage.py migrate` against that database before using the app.
-
