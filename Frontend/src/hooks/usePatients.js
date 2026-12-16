@@ -50,7 +50,10 @@ export default function usePatients() {
   }, []);
 
   const handleChange = (event) => {
-    setForm({ ...form, [event.target.name]: event.target.value });
+    setForm((previousForm) => ({
+      ...previousForm,
+      [event.target.name]: event.target.value,
+    }));
   };
 
   const resetForm = () => {
