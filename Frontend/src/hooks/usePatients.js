@@ -53,10 +53,14 @@ export default function usePatients() {
     setForm({ ...form, [event.target.name]: event.target.value });
   };
 
-  const openAddForm = () => {
+  const resetForm = () => {
     setEditingId(null);
     setForm(emptyForm);
     setError("");
+  };
+
+  const openAddForm = () => {
+    resetForm();
     setShowForm(true);
   };
 
@@ -78,9 +82,7 @@ export default function usePatients() {
 
   const closeForm = () => {
     setShowForm(false);
-    setEditingId(null);
-    setForm(emptyForm);
-    setError("");
+    resetForm();
   };
 
   const handleSubmit = async (event) => {
