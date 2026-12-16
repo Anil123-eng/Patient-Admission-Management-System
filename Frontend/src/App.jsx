@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useMemo, useState } from "react";
 import PatientForm from "./components/PatientForm";
 import PatientFilters from "./components/PatientFilters";
 import PatientTable from "./components/PatientTable";
@@ -17,12 +17,14 @@ function App() {
   const [departmentFilter, setDepartmentFilter] = useState("");
   const [doctorFilter, setDoctorFilter] = useState("");
 
-  const filteredPatients = patients.filter((patient) =>
-    patient.name.toLowerCase().includes(search.toLowerCase()) &&
-    (!wardFilter || patient.ward === wardFilter) &&
-    (!departmentFilter || patient.department === departmentFilter) &&
-    (!doctorFilter || patient.doctor === doctorFilter)
-  );
+  const filteredPatients = useMemo(() => {
+    return patients.filter((patient) =>
+      patient.name.toLowerCase().includes(search.toLowerCase()) &&
+      (!wardFilter || patient.ward === wardFilter) &&
+      (!departmentFilter || patient.department === departmentFilter) &&
+      (!doctorFilter || patient.doctor === doctorFilter)
+    );
+  }, [patients, search, wardFilter, departmentFilter, doctorFilter]);
 
   const emptyMessage = patients.length === 0
     ? "No patients yet. Add a patient to get started."
