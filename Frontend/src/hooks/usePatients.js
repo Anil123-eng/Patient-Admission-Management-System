@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import API from "../api";
 import { emptyForm } from "../utils/patientConstants";
 import { getTodayString, formatApiError } from "../utils/patientHelpers";
@@ -15,30 +15,34 @@ export default function usePatients() {
 
   const todayString = getTodayString();
 
-  const fetchPatients = async () => {
+  const loadPatients = async (errorMessage) => {
     try {
       const response = await API.get("patients/");
       setPatients(response.data);
     } catch (err) {
       console.error(err);
-      setError("Unable to refresh patients. Check that the backend is running.");
+      setError(errorMessage);
     }
   };
 
   useEffect(() => {
     let cancelled = false;
 
-    API.get("patients/")
-      .then((response) => {
+    const loadInitialPatients = async () => {
+      try {
+        const response = await API.get("patients/");
         if (!cancelled) setPatients(response.data);
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error(err);
-        if (!cancelled) setError("Unable to load patients. Check that the backend is running.");
-      })
-      .finally(() => {
+        if (!cancelled) {
+          setError("Unable to load patients. Check that the backend is running.");
+        }
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    };
+
+    loadInitialPatients();
 
     return () => {
       cancelled = true;
@@ -102,7 +106,7 @@ export default function usePatients() {
       }
 
       closeForm();
-      await fetchPatients();
+      await loadPatients("Unable to refresh patients. Check that the backend is running.");
     } catch (err) {
       console.error(err);
       setError(formatApiError(err, "Unable to save patient. Please try again."));
@@ -116,7 +120,7 @@ export default function usePatients() {
 
     try {
       await API.delete(`patients/${patient.id}/`);
-      await fetchPatients();
+      await loadPatients("Unable to refresh patients. Check that the backend is running.");
     } catch (err) {
       console.error(err);
       setError("Unable to delete patient.");
@@ -128,7 +132,7 @@ export default function usePatients() {
 
     try {
       await API.patch(`patients/${patient.id}/`, { status: "Discharged" });
-      await fetchPatients();
+      await loadPatients("Unable to refresh patients. Check that the backend is running.");
     } catch (err) {
       console.error(err);
       setError("Unable to update patient status.");
