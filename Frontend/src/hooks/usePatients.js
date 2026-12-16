@@ -1,7 +1,8 @@
 ﻿import { useEffect, useState } from "react";
 import API from "../api";
-import { GENDERS, WARDS, DEPARTMENTS, DOCTORS, emptyForm } from "../utils/patientConstants";
+import { emptyForm } from "../utils/patientConstants";
 import { getTodayString, formatApiError } from "../utils/patientHelpers";
+import { validatePatientForm } from "../utils/patientValidation";
 
 export default function usePatients() {
   const [patients, setPatients] = useState([]);
@@ -82,39 +83,14 @@ export default function usePatients() {
     event.preventDefault();
     setError("");
 
-    if (!form.name.trim() || !/^[A-Za-z ]+$/.test(form.name.trim())) {
-      setError("Name is required and must contain letters only.");
+    const validationError = validatePatientForm(form, todayString);
+
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    const ageValue = String(form.age).trim();
-    const age = Number(ageValue);
-
-    if (ageValue === "" || !Number.isInteger(age) || age < 0 || age > 120) {
-      setError("Age must be a whole number between 0 and 120.");
-      return;
-    }
-
-    if (
-      !GENDERS.includes(form.gender) ||
-      !WARDS.includes(form.ward) ||
-      !DEPARTMENTS.includes(form.department) ||
-      !DOCTORS.includes(form.doctor)
-    ) {
-      setError("Please select a valid Gender, Ward, Department and Doctor.");
-      return;
-    }
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.admission_date)) {
-      setError("Admission date is required.");
-      return;
-    }
-
-    if (form.admission_date > todayString) {
-      setError("Admission date cannot be in the future.");
-      return;
-    }
-
+    const age = Number(String(form.age).trim());
     const patientData = { ...form, name: form.name.trim(), age };
     setSaving(true);
 
