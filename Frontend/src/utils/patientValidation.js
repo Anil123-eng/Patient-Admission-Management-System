@@ -1,7 +1,9 @@
 ﻿import { GENDERS, WARDS, DEPARTMENTS, DOCTORS } from "./patientConstants";
 
 export const validatePatientForm = (form, todayString) => {
-  if (!form.name.trim() || !/^[A-Za-z ]+$/.test(form.name.trim())) {
+  const name = form.name.trim();
+
+  if (!name || !/^[A-Za-z ]+$/.test(name)) {
     return "Name is required and must contain letters only.";
   }
 
