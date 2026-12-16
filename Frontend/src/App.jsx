@@ -8,7 +8,7 @@ import "./App.css";
 function App() {
   const {
     patients, loading, showForm, editingId, form, saving, error,
-    setError, todayString, handleChange, openAddForm, openEditForm,
+    todayString, handleChange, openAddForm, openEditForm,
     closeForm, handleSubmit, handleDelete, handleDischarge,
   } = usePatients();
 

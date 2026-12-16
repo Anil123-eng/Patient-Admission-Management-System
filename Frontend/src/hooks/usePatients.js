@@ -136,7 +136,7 @@ export default function usePatients() {
   };
 
   return {
-    patients, loading, showForm, editingId, form, saving, error, setError,
+    patients, loading, showForm, editingId, form, saving, error,
     todayString, handleChange, openAddForm, openEditForm, closeForm,
     handleSubmit, handleDelete, handleDischarge,
   };
